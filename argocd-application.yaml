@@ -1,0 +1,14 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: arca-crawl
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/taeboranger/arca-crawl-config.git
+    targetRevision: main
+    path: overlays/prod
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: arca-crawl

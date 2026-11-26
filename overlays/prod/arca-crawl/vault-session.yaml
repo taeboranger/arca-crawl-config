@@ -1,0 +1,52 @@
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: arca-crawl-vault-auth
+  annotations:
+    argocd.argoproj.io/sync-wave: "-3"
+automountServiceAccountToken: false
+---
+apiVersion: secrets.hashicorp.com/v1beta1
+kind: VaultAuth
+metadata:
+  name: arca-crawl-vault-auth
+  annotations:
+    argocd.argoproj.io/sync-wave: "-3"
+spec:
+  method: kubernetes
+  mount: kubernetes
+  vaultConnectionRef: vault-secrets-operator-system/cagea1-vault
+  kubernetes:
+    role: arca-crawl
+    serviceAccount: arca-crawl-vault-auth
+---
+apiVersion: secrets.hashicorp.com/v1beta1
+kind: VaultStaticSecret
+metadata:
+  name: arca-crawl-session
+  annotations:
+    argocd.argoproj.io/sync-wave: "-2"
+spec:
+  type: kv-v2
+  mount: kv
+  path: arca-crawl-prod-session
+  refreshAfter: 1m
+  vaultAuthRef: arca-crawl-vault-auth
+  destination:
+    create: true
+    name: arca-crawl-session
+    transformation:
+      excludeRaw: true
+      excludes: [".*"]
+      templates:
+        storage-state.json:
+          text: |
+            {{- $state := get .Secrets "storage-state.json" -}}
+            {{- if not $state -}}
+              {{- fail "Missing storage-state.json" -}}
+            {{- end -}}
+            {{- if kindIs "string" $state -}}
+              {{- $state -}}
+            {{- else -}}
+              {{- mustToJson $state -}}
+            {{- end -}}

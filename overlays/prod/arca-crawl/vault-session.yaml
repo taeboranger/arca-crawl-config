@@ -17,7 +17,7 @@ spec:
   mount: kubernetes
   vaultConnectionRef: vault-secrets-operator-system/cagea1-vault
   kubernetes:
-    role: arca-crawl
+    role: config-vso
     serviceAccount: arca-crawl-vault-auth
 ---
 apiVersion: secrets.hashicorp.com/v1beta1

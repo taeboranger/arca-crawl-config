@@ -11,6 +11,19 @@ spec:
     requests:
       storage: 1Gi
 ---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: arca-crawl-archive
+  annotations:
+    argocd.argoproj.io/sync-options: Prune=false
+spec:
+  storageClassName: local-path
+  accessModes: [ReadWriteOnce]
+  resources:
+    requests:
+      storage: 20Gi
+---
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -42,6 +55,9 @@ spec:
         - name: crawler
           image: arca-crawl
           args: ["watch", "--headless", "--interval", "60", "--session-file", "/run/arca-session/storage-state.json"]
+          env:
+            - name: ARCA_ARCHIVE_DIR
+              value: /archive/posts
           securityContext:
             allowPrivilegeEscalation: false
             readOnlyRootFilesystem: true
@@ -57,6 +73,8 @@ spec:
           volumeMounts:
             - name: data
               mountPath: /data
+            - name: archive
+              mountPath: /archive
             - name: session
               mountPath: /run/arca-session
               readOnly: true
@@ -68,6 +86,9 @@ spec:
         - name: data
           persistentVolumeClaim:
             claimName: arca-crawl-data
+        - name: archive
+          persistentVolumeClaim:
+            claimName: arca-crawl-archive
         - name: session
           secret:
             secretName: arca-crawl-session

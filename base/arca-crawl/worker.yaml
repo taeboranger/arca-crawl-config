@@ -54,7 +54,7 @@ spec:
       containers:
         - name: crawler
           image: arca-crawl
-          args: ["watch", "--headless", "--interval", "60", "--session-file", "/run/arca-session/storage-state.json"]
+          args: ["watch", "--xvfb", "--interval", "60", "--session-file", "/run/arca-session/storage-state.json"]
           env:
             - name: ARCA_ARCHIVE_DIR
               value: /archive/posts

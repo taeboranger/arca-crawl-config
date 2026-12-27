@@ -1,0 +1,63 @@
+apiVersion: secrets.hashicorp.com/v1beta1
+kind: VaultStaticSecret
+metadata:
+  name: arca-crawl-viewer
+  annotations:
+    argocd.argoproj.io/sync-wave: "-2"
+spec:
+  type: kv-v2
+  mount: kv
+  path: arca-crawl-prod-session
+  refreshAfter: 1m
+  vaultAuthRef: arca-crawl-vault-auth
+  destination:
+    create: true
+    name: arca-crawl-viewer
+    transformation:
+      excludeRaw: true
+      excludes: [".*"]
+      templates:
+        password:
+          text: |
+            {{- $password := get .Secrets "viewer-password" -}}
+            {{- if kindIs "string" $password -}}{{ $password }}{{- end -}}
+---
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: arca-crawl-anyproject-tls
+spec:
+  secretName: arca-crawl-anyproject-tls
+  issuerRef:
+    kind: ClusterIssuer
+    name: letsencrypt-anyproject
+  dnsNames:
+    - arca-crawl.anyproject.dev
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: arca-crawl-viewer
+  annotations:
+    kubernetes.io/ingress.class: nginx
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/proxy-buffering: "off"
+    nginx.ingress.kubernetes.io/proxy-read-timeout: "1800"
+    nginx.ingress.kubernetes.io/proxy-send-timeout: "1800"
+    nginx.ingress.kubernetes.io/proxy-body-size: 16k
+spec:
+  tls:
+    - hosts:
+        - arca-crawl.anyproject.dev
+      secretName: arca-crawl-anyproject-tls
+  rules:
+    - host: arca-crawl.anyproject.dev
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: arca-crawl-viewer
+                port:
+                  number: 80

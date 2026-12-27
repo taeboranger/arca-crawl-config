@@ -4,6 +4,7 @@ namespace: arca-crawl
 resources:
 - ../../../base/arca-crawl
 - vault-session.yaml
+- viewer.yaml
 images:
 - name: arca-crawl
   newName: lightstone1/arca-crawl

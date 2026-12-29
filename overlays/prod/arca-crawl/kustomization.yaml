@@ -8,4 +8,4 @@ resources:
 images:
 - name: arca-crawl
   newName: lightstone1/arca-crawl
-  newTag: 3cfa7abe16d795fb62cb1c21911a206334790a9d
+  newTag: 582518b6e37f78cc0468768d197f1bcfab2234bc
